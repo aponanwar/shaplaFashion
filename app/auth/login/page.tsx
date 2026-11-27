@@ -9,6 +9,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { FiEye, FiEyeOff, FiAlertCircle, FiLock, FiUser, FiArrowRight } from 'react-icons/fi';
+import { FcGoogle } from 'react-icons/fc';
 import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
 
@@ -131,6 +132,25 @@ function LoginFormContent() {
                 </p>
               </div>
             )}
+
+            {/* Google Sign-in Button */}
+            <div className="space-y-4">
+              <button
+                type="button"
+                onClick={() => signIn('google', { callbackUrl: '/' })}
+                className="w-full py-3 px-4 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 font-bold text-xs flex items-center justify-center gap-2.5 transition-all shadow-xs active:scale-95"
+              >
+                <FcGoogle size={18} />
+                <span>Continue with Gmail / Google</span>
+              </button>
+
+              <div className="relative flex items-center justify-center">
+                <div className="border-t border-gray-200 w-full"></div>
+                <span className="bg-white px-3 text-[10px] font-bold text-gray-400 uppercase tracking-wider relative">
+                  Or with credentials
+                </span>
+              </div>
+            </div>
 
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
               {/* Username or Email */}

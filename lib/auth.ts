@@ -1,12 +1,18 @@
 // lib/auth.ts — NextAuth configuration
 import { NextAuthOptions } from 'next-auth';
 import CredentialsProvider from 'next-auth/providers/credentials';
+import GoogleProvider from 'next-auth/providers/google';
 import connectDB from './db';
 import User from '@/models/User';
 import { authRateLimit } from './rateLimit';
 
 export const authOptions: NextAuthOptions = {
   providers: [
+    GoogleProvider({
+      clientId: process.env.GOOGLE_CLIENT_ID || 'placeholder-google-client-id',
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET || 'placeholder-google-client-secret',
+      allowDangerousEmailAccountLinking: true,
+    }),
     CredentialsProvider({
       name: 'credentials',
       credentials: {
@@ -115,10 +121,61 @@ export const authOptions: NextAuthOptions = {
     }),
   ],
   callbacks: {
+    async signIn({ user, account, profile }) {
+      if (account?.provider === 'google') {
+        if (!user?.email) return false;
+        try {
+          await connectDB();
+          const cleanEmail = user.email.toLowerCase().trim();
+          let existingUser = await User.findOne({ email: cleanEmail });
+
+          if (!existingUser) {
+            // Auto register new customer with Google
+            const randomPassword = Math.random().toString(36).slice(-10) + 'A1!z';
+            await User.create({
+              name: user.name || 'Google Shopper',
+              email: cleanEmail,
+              password: randomPassword,
+              avatar: user.image || (profile as any)?.picture,
+              role: 'customer',
+              isActive: true,
+              isEmailVerified: true,
+              rewardPoints: 100, // Welcome reward bonus!
+              pointsHistory: [
+                {
+                  points: 100,
+                  type: 'earned',
+                  description: 'Welcome Bonus for joining Shapla Fashion',
+                  createdAt: new Date(),
+                },
+              ],
+            });
+          }
+          return true;
+        } catch (err) {
+          console.error('[Google SignIn Error]:', err);
+          return false;
+        }
+      }
+      return true;
+    },
     async jwt({ token, user }) {
       if (user) {
-        token.id = user.id;
-        token.role = (user as { role?: string }).role ?? 'customer';
+        try {
+          await connectDB();
+          const cleanEmail = (user.email || token.email || '').toLowerCase().trim();
+          const dbUser = await User.findOne({ email: cleanEmail });
+          if (dbUser) {
+            token.id = dbUser._id.toString();
+            token.role = dbUser.role;
+          } else {
+            token.id = user.id;
+            token.role = (user as { role?: string }).role ?? 'customer';
+          }
+        } catch {
+          token.id = user.id;
+          token.role = (user as { role?: string }).role ?? 'customer';
+        }
       }
       return token;
     },

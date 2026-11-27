@@ -4,10 +4,12 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { signIn } from 'next-auth/react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { FiEye, FiEyeOff, FiAlertCircle, FiUser, FiMail, FiPhone, FiLock } from 'react-icons/fi';
+import { FcGoogle } from 'react-icons/fc';
 import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
 import { isValidBDPhone } from '@/lib/utils';
@@ -147,7 +149,24 @@ export default function RegisterPage() {
           </div>
 
           {/* Form */}
-          <div className="px-8 py-8">
+          <div className="px-8 py-8 space-y-4">
+            {/* Sign up with Google Button */}
+            <button
+              type="button"
+              onClick={() => signIn('google', { callbackUrl: '/' })}
+              className="w-full py-3 px-4 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 font-bold text-xs flex items-center justify-center gap-2.5 transition-all shadow-xs active:scale-95"
+            >
+              <FcGoogle size={18} />
+              <span>Sign up with Gmail / Google</span>
+            </button>
+
+            <div className="relative flex items-center justify-center">
+              <div className="border-t border-gray-200 w-full"></div>
+              <span className="bg-white px-3 text-[10px] font-bold text-gray-400 uppercase tracking-wider relative">
+                Or register with email
+              </span>
+            </div>
+
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
               {/* Name */}
               <Field label="Full name" error={errors.name?.message}>
