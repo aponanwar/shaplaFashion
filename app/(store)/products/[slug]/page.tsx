@@ -415,6 +415,7 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
           {activeTab === 'reviews' && (
             <ReviewSection
               productId={product.id}
+              slug={product.slug}
               averageRating={product.rating}
               reviewCount={product.reviewCount}
             />
@@ -443,6 +444,42 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
         selectedColor={selectedColor}
         quantity={quantity}
       />
+
+      {/* Mobile Sticky Quick Purchase Bar */}
+      <div className="md:hidden fixed bottom-14 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-gray-200 px-4 py-2.5 flex items-center justify-between gap-3 shadow-[0_-4px_12px_rgba(0,0,0,0.08)]">
+        <div className="min-w-0">
+          <span className="text-[10px] text-gray-500 block truncate font-medium">{product.name}</span>
+          <span className="text-base font-extrabold text-primary-600">
+            ৳{(product.discountPrice || product.price).toLocaleString('en-BD')}
+          </span>
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            onClick={() => {
+              addItem({
+                productId: product.id,
+                name: product.name,
+                price: product.discountPrice || product.price,
+                image: product.images[0],
+                slug: product.slug,
+                quantity: 1,
+                size: selectedSize,
+                color: selectedColor,
+              });
+              toast.success('Added to bag!');
+            }}
+            className="px-3.5 py-2 rounded-xl bg-gray-900 text-white font-bold text-xs flex items-center gap-1.5 active:scale-95 transition-all shadow-xs"
+          >
+            <FiShoppingCart size={14} /> Add
+          </button>
+          <button
+            onClick={() => setIsQuickOrderOpen(true)}
+            className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1.5 active:scale-95 transition-all shadow-xs"
+          >
+            <FaWhatsapp size={14} /> Quick Order
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

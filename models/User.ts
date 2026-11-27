@@ -14,6 +14,14 @@ export interface IAddress {
   isDefault: boolean;
 }
 
+export interface IPointsHistory {
+  points: number;
+  type: 'earned' | 'redeemed';
+  description: string;
+  orderId?: string;
+  createdAt: Date;
+}
+
 export interface IUser extends Document {
   name: string;
   email: string;
@@ -22,6 +30,8 @@ export interface IUser extends Document {
   role: 'customer' | 'admin' | 'superadmin';
   avatar?: string;
   addresses: IAddress[];
+  rewardPoints: number;
+  pointsHistory: IPointsHistory[];
   isActive: boolean;
   isEmailVerified: boolean;
   emailVerificationToken?: string;
@@ -64,6 +74,16 @@ const UserSchema = new Schema<IUser>(
     role: { type: String, enum: ['customer', 'admin', 'superadmin'], default: 'customer' },
     avatar: { type: String },
     addresses: [AddressSchema],
+    rewardPoints: { type: Number, default: 0 },
+    pointsHistory: [
+      {
+        points: { type: Number, required: true },
+        type: { type: String, enum: ['earned', 'redeemed'], required: true },
+        description: { type: String, required: true },
+        orderId: { type: String },
+        createdAt: { type: Date, default: Date.now },
+      },
+    ],
     isActive: { type: Boolean, default: true },
     isEmailVerified: { type: Boolean, default: false },
     emailVerificationToken: { type: String, select: false },

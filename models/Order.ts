@@ -53,6 +53,14 @@ export interface IOrder extends Document {
     status?: string;
     shippedAt?: Date;
   };
+  fraudRisk?: {
+    score: number;
+    level: 'low' | 'medium' | 'high';
+    flags: string[];
+    recommendation: string;
+  };
+  rewardPointsUsed?: number;
+  rewardPointsEarned?: number;
   note?: string;
   smsSent: boolean;
   whatsappSent: boolean;
@@ -119,6 +127,14 @@ const OrderSchema = new Schema<IOrder>(
       status: { type: String },
       shippedAt: { type: Date },
     },
+    fraudRisk: {
+      score: { type: Number, default: 0 },
+      level: { type: String, enum: ['low', 'medium', 'high'], default: 'low' },
+      flags: [{ type: String }],
+      recommendation: { type: String },
+    },
+    rewardPointsUsed: { type: Number, default: 0 },
+    rewardPointsEarned: { type: Number, default: 0 },
     note: { type: String, maxlength: 500 },
     smsSent: { type: Boolean, default: false },
     whatsappSent: { type: Boolean, default: false },

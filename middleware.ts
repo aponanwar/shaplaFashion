@@ -45,7 +45,9 @@ export async function middleware(request: NextRequest) {
 
   // ── Security response headers ───────────────────────────────
   const response = NextResponse.next();
-  response.headers.set('X-Powered-By', 'Shapla Fashion');
+  response.headers.set('X-Content-Type-Options', 'nosniff');
+  response.headers.set('X-Download-Options', 'noopen');
+  response.headers.set('X-Permitted-Cross-Domain-Policies', 'none');
   response.headers.set('X-Request-IP', ip);
 
   return response;

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
   FiPackage,
@@ -14,6 +14,8 @@ import {
   FiPrinter,
   FiSend,
   FiX,
+  FiAlertTriangle,
+  FiShield,
 } from 'react-icons/fi';
 import { FaWhatsapp } from 'react-icons/fa';
 import toast from 'react-hot-toast';
@@ -33,6 +35,12 @@ interface OrderRow {
   trackingNumber?: string;
   courierProvider?: string;
   isVerified?: boolean;
+  fraudRisk?: {
+    score: number;
+    level: 'low' | 'medium' | 'high';
+    flags?: string[];
+    recommendation?: string;
+  };
 }
 
 const DEMO_ORDERS: OrderRow[] = [
@@ -105,11 +113,64 @@ export default function AdminOrdersPage() {
   const [courierNote, setCourierNote] = useState('');
   const [bookingLoading, setBookingLoading] = useState(false);
 
-  const handleStatusChange = (id: string, newStatus: any) => {
+  useEffect(() => {
+    fetch('/api/orders')
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.orders && data.orders.length > 0) {
+          const liveRows: OrderRow[] = data.orders.map((o: any) => ({
+            id: o.orderId || o._id,
+            customer: o.shippingAddress?.fullName || 'Guest Customer',
+            phone: o.shippingAddress?.phone || '',
+            city: o.shippingAddress?.city || 'Dhaka',
+            district: o.shippingAddress?.district || 'Dhaka',
+            items: (o.items || []).map((i: any) => `${i.name} (${i.quantity})`).join(', ') || 'Fashion Items',
+            total: o.total,
+            paymentMethod: o.paymentMethod?.toUpperCase() || 'COD',
+            status: o.orderStatus || 'pending',
+            date: new Date(o.createdAt || Date.now()).toLocaleDateString('en-US', {
+              month: 'short',
+              day: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit',
+            }),
+            trackingNumber: o.courier?.trackingCode || o.trackingNumber,
+            courierProvider: o.courier?.provider,
+            isVerified: o.isPhoneVerified,
+            fraudRisk: o.fraudRisk || {
+              score: 10,
+              level: 'low',
+              flags: ['Verified checkout'],
+              recommendation: 'Safe to dispatch.',
+            },
+          }));
+          setOrders(liveRows);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const handleStatusChange = async (id: string, newStatus: any) => {
+    const targetOrder = orders.find((o) => o.id === id);
     setOrders((prev) =>
       prev.map((ord) => (ord.id === id ? { ...ord, status: newStatus } : ord))
     );
     toast.success(`Order #${id} marked as ${newStatus}`);
+
+    // Trigger Automated SMS & WhatsApp notification for status update
+    if (targetOrder?.phone) {
+      try {
+        const notifyMsg = `Shapla Fashion Update: Your order #${id} is now ${newStatus.toUpperCase()}.${
+          targetOrder.trackingNumber ? ` Tracking: ${targetOrder.trackingNumber}` : ''
+        } Track live at: ${window.location.origin}/orders/${id}`;
+
+        fetch('/api/messaging/sms', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ to: targetOrder.phone, message: notifyMsg }),
+        }).catch(() => {});
+      } catch {}
+    }
   };
 
   const handleBookCourier = async () => {
@@ -246,6 +307,7 @@ export default function AdminOrdersPage() {
                 <th className="py-3.5 px-4">Items</th>
                 <th className="py-3.5 px-4">Total Amount</th>
                 <th className="py-3.5 px-4">Payment</th>
+                <th className="py-3.5 px-4">COD Fraud Risk</th>
                 <th className="py-3.5 px-4">Courier & Status</th>
                 <th className="py-3.5 px-4 text-right">Actions</th>
               </tr>
@@ -278,6 +340,38 @@ export default function AdminOrdersPage() {
                       <span className="block text-[9px] text-emerald-600 font-bold mt-1">
                         ✓ Phone Verified
                       </span>
+                    )}
+                  </td>
+                  <td className="py-3.5 px-4">
+                    {ord.fraudRisk ? (
+                      <div className="space-y-1">
+                        <span
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                            ord.fraudRisk.level === 'high'
+                              ? 'bg-red-100 text-red-700 border border-red-200 animate-pulse'
+                              : ord.fraudRisk.level === 'medium'
+                              ? 'bg-amber-100 text-amber-700 border border-amber-200'
+                              : 'bg-emerald-100 text-emerald-700'
+                          }`}
+                        >
+                          {ord.fraudRisk.level === 'high'
+                            ? '⚠️ High Risk'
+                            : ord.fraudRisk.level === 'medium'
+                            ? '⚡ Moderate'
+                            : '✓ Low Risk'}
+                          <span className="font-mono text-[9px]">({ord.fraudRisk.score}%)</span>
+                        </span>
+                        {ord.fraudRisk.flags && ord.fraudRisk.flags.length > 0 && (
+                          <span
+                            className="text-[10px] text-gray-500 block max-w-[140px] truncate"
+                            title={ord.fraudRisk.flags.join('; ')}
+                          >
+                            {ord.fraudRisk.flags[0]}
+                          </span>
+                        )}
+                      </div>
+                    ) : (
+                      <span className="text-[10px] text-gray-400">Not analyzed</span>
                     )}
                   </td>
                   <td className="py-3.5 px-4">

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -46,6 +46,21 @@ export default function CheckoutPage() {
 
   const [loading, setLoading] = useState(false);
 
+  // Shapla Rewards Points State
+  const [availablePoints, setAvailablePoints] = useState(0);
+  const [useRewardPoints, setUseRewardPoints] = useState(false);
+
+  useEffect(() => {
+    fetch('/api/user/rewards')
+      .then((r) => r.json())
+      .then((data) => {
+        if (data.rewardPoints) {
+          setAvailablePoints(data.rewardPoints);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   // COD Anti-Fraud OTP Verification State
   const [isPhoneVerified, setIsPhoneVerified] = useState(false);
   const [showOtpModal, setShowOtpModal] = useState(false);
@@ -56,7 +71,8 @@ export default function CheckoutPage() {
   const cartSubtotal = subtotal();
   const isDhaka = formData.district === 'Dhaka';
   const shippingFee = cartSubtotal >= 999 && isDhaka ? 0 : isDhaka ? SHIPPING_FEE.dhaka : SHIPPING_FEE.outside;
-  const orderTotal = cartSubtotal + shippingFee;
+  const pointsDiscount = useRewardPoints ? Math.min(availablePoints, cartSubtotal) : 0;
+  const orderTotal = Math.max(0, cartSubtotal + shippingFee - pointsDiscount);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -191,6 +207,8 @@ export default function CheckoutPage() {
         guestEmail: formData.email,
         subtotal: cartSubtotal,
         shippingFee,
+        discount: pointsDiscount,
+        rewardPointsUsed: pointsDiscount,
         total: orderTotal,
         isPhoneVerified: verifiedPhone,
       };
@@ -591,6 +609,34 @@ export default function CheckoutPage() {
                   ))}
                 </div>
 
+                {/* Shapla Rewards Loyalty Discount Box */}
+                {availablePoints > 0 && (
+                  <div className="p-3.5 rounded-xl bg-amber-50/80 border border-amber-200 text-xs space-y-2">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-1.5 font-bold text-amber-900">
+                        <span>🌸 Shapla Rewards</span>
+                        <span className="text-[10px] bg-amber-200/80 px-2 py-0.5 rounded-full">
+                          {availablePoints} Pts available
+                        </span>
+                      </div>
+                      <label className="relative inline-flex items-center cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={useRewardPoints}
+                          onChange={(e) => setUseRewardPoints(e.target.checked)}
+                          className="sr-only peer"
+                        />
+                        <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-amber-600"></div>
+                      </label>
+                    </div>
+                    <p className="text-[11px] text-amber-800">
+                      {useRewardPoints
+                        ? `Applying ${pointsDiscount} points for ৳${pointsDiscount} instant discount!`
+                        : `Redeem up to ${availablePoints} points to save ৳${availablePoints} on this order.`}
+                    </p>
+                  </div>
+                )}
+
                 {/* Breakdown */}
                 <div className="space-y-2 text-xs text-gray-600 pt-3 border-t border-gray-100">
                   <div className="flex justify-between">
@@ -603,6 +649,12 @@ export default function CheckoutPage() {
                       {shippingFee === 0 ? <span className="text-emerald-600 font-bold">FREE</span> : formatCurrency(shippingFee)}
                     </span>
                   </div>
+                  {useRewardPoints && pointsDiscount > 0 && (
+                    <div className="flex justify-between text-amber-700 font-bold">
+                      <span>Loyalty Points Discount</span>
+                      <span>-{formatCurrency(pointsDiscount)}</span>
+                    </div>
+                  )}
                   <div className="flex justify-between text-base font-extrabold text-gray-900 pt-3 border-t border-gray-200">
                     <span>Total Payable</span>
                     <span className="text-primary-600">{formatCurrency(orderTotal)}</span>

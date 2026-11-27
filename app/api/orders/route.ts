@@ -5,7 +5,9 @@ import connectDB from '@/lib/db';
 import { authOptions } from '@/lib/auth';
 import Order from '@/models/Order';
 import Product from '@/models/Product';
+import User from '@/models/User';
 import { sendSMS, sendWhatsAppMessage, buildOrderConfirmationWA, buildOrderSMS } from '@/lib/messaging';
+import { assessCODFraudRisk, FraudAnalysisResult } from '@/lib/fraudDetection';
 
 function generateOrderId(): string {
   const date = new Date();
@@ -62,6 +64,7 @@ export async function POST(req: NextRequest) {
       total,
       note,
       guestEmail,
+      rewardPointsUsed = 0,
     } = body;
 
     if (!items || !items.length || !shippingAddress || !shippingAddress.fullName || !shippingAddress.phone) {
@@ -83,9 +86,67 @@ export async function POST(req: NextRequest) {
     }));
 
     let savedOrder: any = null;
+    let fraudRiskData: FraudAnalysisResult = {
+      score: 5,
+      level: 'low',
+      flags: ['Standard verified checkout'],
+      recommendation: 'Safe to process. Standard shipping.',
+    };
 
     try {
       await connectDB();
+
+      // Fraud analysis against past customer records
+      const [pastTotalOrders, pastCancelled, currentPending] = await Promise.all([
+        Order.countDocuments({ 'shippingAddress.phone': shippingAddress.phone }),
+        Order.countDocuments({ 'shippingAddress.phone': shippingAddress.phone, orderStatus: 'cancelled' }),
+        Order.countDocuments({ 'shippingAddress.phone': shippingAddress.phone, orderStatus: 'pending' }),
+      ]);
+
+      fraudRiskData = assessCODFraudRisk({
+        phone: shippingAddress.phone,
+        total: total || subtotal + shippingFee - discount,
+        paymentMethod,
+        addressLine1: shippingAddress.addressLine1,
+        city: shippingAddress.city || 'Dhaka',
+        district: shippingAddress.district || 'Dhaka',
+        pastOrdersCount: pastTotalOrders,
+        pastCancelledCount: pastCancelled,
+        pendingOrdersCount: currentPending,
+      });
+
+      // Reward points calculation (1 point per 100 Tk spent)
+      const calculatedTotal = total || subtotal + shippingFee - discount;
+      const pointsEarned = Math.max(0, Math.floor(calculatedTotal / 100));
+
+      // Handle user reward points deduction & credit
+      if (session?.user?.id && mongoose.Types.ObjectId.isValid(session.user.id)) {
+        const userDoc = await User.findById(session.user.id);
+        if (userDoc) {
+          if (rewardPointsUsed > 0 && userDoc.rewardPoints >= rewardPointsUsed) {
+            userDoc.rewardPoints -= rewardPointsUsed;
+            userDoc.pointsHistory.push({
+              points: rewardPointsUsed,
+              type: 'redeemed',
+              description: `Redeemed on order #${orderId}`,
+              orderId,
+              createdAt: new Date(),
+            });
+          }
+
+          if (pointsEarned > 0) {
+            userDoc.rewardPoints = (userDoc.rewardPoints || 0) + pointsEarned;
+            userDoc.pointsHistory.push({
+              points: pointsEarned,
+              type: 'earned',
+              description: `Earned from order #${orderId}`,
+              orderId,
+              createdAt: new Date(),
+            });
+          }
+          await userDoc.save();
+        }
+      }
 
       // Attempt to deduct stock
       for (const item of items) {
@@ -107,12 +168,15 @@ export async function POST(req: NextRequest) {
         subtotal: subtotal || items.reduce((s: number, i: any) => s + i.price * i.quantity, 0),
         shippingFee,
         discount,
-        total: total || subtotal + shippingFee - discount,
+        total: calculatedTotal,
         paymentMethod,
         paymentStatus: paymentMethod === 'cod' ? 'unpaid' : 'paid',
         paymentTransactionId,
         orderStatus: 'pending',
         statusHistory: [{ status: 'pending', timestamp: new Date() }],
+        fraudRisk: fraudRiskData,
+        rewardPointsUsed,
+        rewardPointsEarned: pointsEarned,
         note,
         smsSent: false,
         whatsappSent: false,
@@ -123,10 +187,11 @@ export async function POST(req: NextRequest) {
         orderId,
         items: normalizedItems,
         shippingAddress,
-        total: total || subtotal + shippingFee,
+        total: total || subtotal + shippingFee - discount,
         paymentMethod,
         paymentStatus: 'unpaid',
         orderStatus: 'pending',
+        fraudRisk: fraudRiskData,
         createdAt: new Date(),
       };
     }
