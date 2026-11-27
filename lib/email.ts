@@ -1,22 +1,37 @@
 // lib/email.ts — Gmail & SMTP Email Service for Shapla Fashion
 import nodemailer from 'nodemailer';
 
-const GMAIL_USER = process.env.GMAIL_USER || process.env.EMAIL_SERVER_USER;
-const GMAIL_APP_PASSWORD = process.env.GMAIL_APP_PASSWORD || process.env.EMAIL_SERVER_PASSWORD;
+const GMAIL_USER = process.env.GMAIL_USER || process.env.EMAIL_SERVER_USER || process.env.SMTP_USER;
+const GMAIL_APP_PASSWORD = process.env.GMAIL_APP_PASSWORD || process.env.EMAIL_SERVER_PASSWORD || process.env.SMTP_PASSWORD;
+const SMTP_HOST = process.env.SMTP_HOST;
+const SMTP_PORT = Number(process.env.SMTP_PORT) || 465;
+const SMTP_SECURE = process.env.SMTP_SECURE !== 'false';
 const SITE_URL = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
 
 function getTransporter() {
-  if (!GMAIL_USER || !GMAIL_APP_PASSWORD) {
-    return null;
+  if (SMTP_HOST && GMAIL_USER && GMAIL_APP_PASSWORD) {
+    return nodemailer.createTransport({
+      host: SMTP_HOST,
+      port: SMTP_PORT,
+      secure: SMTP_SECURE,
+      auth: {
+        user: GMAIL_USER,
+        pass: GMAIL_APP_PASSWORD,
+      },
+    });
   }
 
-  return nodemailer.createTransport({
-    service: 'gmail',
-    auth: {
-      user: GMAIL_USER,
-      pass: GMAIL_APP_PASSWORD,
-    },
-  });
+  if (GMAIL_USER && GMAIL_APP_PASSWORD) {
+    return nodemailer.createTransport({
+      service: 'gmail',
+      auth: {
+        user: GMAIL_USER,
+        pass: GMAIL_APP_PASSWORD,
+      },
+    });
+  }
+
+  return null;
 }
 
 export interface SendPasswordResetParams {
