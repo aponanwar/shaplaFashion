@@ -2,12 +2,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import connectDB from '@/lib/db';
 import Product from '@/models/Product';
+import { ensureDatabaseSeeded } from '@/lib/seedService';
 
 export async function GET(
   _req: NextRequest,
   { params }: { params: { slug: string } },
 ) {
   await connectDB();
+  await ensureDatabaseSeeded();
 
   const product = await Product.findOne({ slug: params.slug, isActive: true })
     .populate('category', 'name slug description')

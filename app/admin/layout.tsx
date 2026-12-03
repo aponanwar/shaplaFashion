@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { signOut } from 'next-auth/react';
+import { signOut, useSession } from 'next-auth/react';
 import {
   FiHome,
   FiShoppingBag,
@@ -33,6 +33,7 @@ const NAV_ITEMS = [
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const { data: session } = useSession();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   return (
@@ -122,11 +123,15 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <div className="flex items-center justify-between text-xs">
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-8 h-8 rounded-full bg-primary-600 text-white font-bold flex items-center justify-center shrink-0">
-                A
+                {(session?.user?.name?.[0] || 'A').toUpperCase()}
               </div>
               <div className="min-w-0">
-                <span className="font-bold text-gray-200 block truncate">Administrator</span>
-                <span className="text-[10px] text-gray-500 block truncate">admin@shaplafashion.com</span>
+                <span className="font-bold text-gray-200 block truncate">
+                  {session?.user?.name || 'Administrator'}
+                </span>
+                <span className="text-[10px] text-gray-500 block truncate">
+                  {session?.user?.email || 'Admin Session'}
+                </span>
               </div>
             </div>
             <Link href="/" className="text-gray-400 hover:text-white" title="Return to Shop">

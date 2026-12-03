@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
+import { useSession } from 'next-auth/react';
 import {
   FiShoppingCart,
   FiHeart,
@@ -29,16 +30,16 @@ const NAV_ITEMS = [
           { label: 'Men’s Panjabi', href: '/products?category=panjabi', emoji: '👘' },
           { label: 'Women’s Kurti', href: '/products?category=kurti', emoji: '👗' },
           { label: 'Salwar Kameez', href: '/products?category=salwar-kameez', emoji: '👚' },
-          { label: 'Party Dresses', href: '/products?category=dress', emoji: '👗' },
+          { label: 'Party Dresses', href: '/products?category=dresses', emoji: '👗' },
         ],
       },
       {
         groupLabel: 'Crafts & Decor',
         links: [
-          { label: 'Jute Bags & Crafts', href: '/products?category=jute-bags', emoji: '🧺' },
+          { label: 'Jute Bags & Crafts', href: '/products?category=jute-crafts', emoji: '🧺' },
           { label: 'Clay Pottery', href: '/products?category=pottery', emoji: '🏺' },
-          { label: 'Nakshi Kantha', href: '/products?category=kantha', emoji: '🪡' },
-          { label: 'Bamboo Crafts', href: '/products?category=bamboo', emoji: '🎋' },
+          { label: 'Nakshi Kantha', href: '/products?category=nakshi-kantha', emoji: '🪡' },
+          { label: 'Bamboo Crafts', href: '/products?category=bamboo-crafts', emoji: '🎋' },
           { label: 'Folk Wall Art', href: '/products?category=wall-art', emoji: '🖼️' },
         ],
       },
@@ -47,7 +48,6 @@ const NAV_ITEMS = [
   { label: 'Sale', key: 'sale', href: '/products?tag=flash-sale', badge: 'HOT', badgeColor: 'bg-primary-600' },
   { label: 'New Arrivals', key: 'new-arrivals', href: '/products?sort=newest', badge: 'NEW', badgeColor: 'bg-amber-500' },
   { label: 'Track Order', key: 'track-order', href: '/track-order', badge: 'LIVE', badgeColor: 'bg-blue-600' },
-  { label: 'About', key: 'about', href: '/about' },
 ];
 
 /* ─── Shapla Flower Logo SVG ─── */
@@ -202,11 +202,13 @@ function MegaMenuPanel({
    MAIN HEADER (UNIFIED SINGLE NAVBAR)
 ═══════════════════════════════════════════ */
 export default function Header() {
+  const { data: session } = useSession();
   const [mounted, setMounted] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [openAccordion, setOpenAccordion] = useState<string | null>(null);
   const [activeMega, setActiveMega] = useState<string | null>(null);
+  const [avatarError, setAvatarError] = useState(false);
   const megaTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const cartCount = useCartStore((s) => s.totalItems());
@@ -270,8 +272,8 @@ export default function Header() {
               </Link>
             </div>
 
-            {/* 2. CENTER-LEFT: Merged Navigation Links (Categories, Sale, New Arrivals, Track Order, About) */}
-            <nav aria-label="Main Navigation" className="hidden lg:flex items-center gap-1 xl:gap-2">
+            {/* 2. CENTER-LEFT: Merged Navigation Links (Categories, Sale, New Arrivals, Track Order) */}
+            <nav aria-label="Main Navigation" className="hidden lg:flex items-center gap-0.5 xl:gap-1.5 shrink-0">
               {NAV_ITEMS.map((item) => {
                 const hasMega = !!item.megaMenu;
                 const isActive = activeMega === item.key;
@@ -279,25 +281,25 @@ export default function Header() {
                 return (
                   <div
                     key={item.key}
-                    className="relative"
+                    className="relative shrink-0"
                     onMouseEnter={() => hasMega && handleMegaEnter(item.key)}
                     onMouseLeave={() => hasMega && handleMegaLeave()}
                   >
                     {item.href ? (
                       <Link
                         href={item.href}
-                        className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs xl:text-sm font-semibold text-gray-700 hover:text-primary-700 hover:bg-primary-50/70 transition-colors"
+                        className="flex items-center gap-1.5 px-2.5 xl:px-3 py-2 rounded-xl text-xs xl:text-sm font-semibold text-gray-700 hover:text-primary-700 hover:bg-primary-50/70 transition-colors whitespace-nowrap shrink-0"
                       >
-                        {item.label}
+                        <span className="whitespace-nowrap">{item.label}</span>
                         {item.badge && (
-                          <span className={`text-[9px] font-bold text-white px-1.5 py-0.5 rounded-full ${item.badgeColor}`}>
+                          <span className={`text-[9px] font-bold text-white px-1.5 py-0.5 rounded-full shrink-0 ${item.badgeColor}`}>
                             {item.badge}
                           </span>
                         )}
                       </Link>
                     ) : (
                       <button
-                        className={`flex items-center gap-1 px-3 py-2 rounded-xl text-xs xl:text-sm font-semibold transition-colors ${
+                        className={`flex items-center gap-1 px-2.5 xl:px-3 py-2 rounded-xl text-xs xl:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 ${
                           isActive
                             ? 'text-primary-700 bg-primary-50'
                             : 'text-gray-700 hover:text-primary-700 hover:bg-primary-50/70'
@@ -305,9 +307,9 @@ export default function Header() {
                         aria-expanded={isActive}
                         aria-haspopup="true"
                       >
-                        {item.label}
+                        <span className="whitespace-nowrap">{item.label}</span>
                         <FiChevronDown
-                          className={`w-3.5 h-3.5 transition-transform duration-200 ${isActive ? 'rotate-180 text-primary-600' : 'text-gray-400'}`}
+                          className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 ${isActive ? 'rotate-180 text-primary-600' : 'text-gray-400'}`}
                         />
                       </button>
                     )}
@@ -321,23 +323,23 @@ export default function Header() {
               })}
             </nav>
 
-            {/* 3. CENTER-RIGHT: Search Bar */}
-            <div className="hidden md:flex flex-1 max-w-xs xl:max-w-sm 2xl:max-w-md">
-              <SearchBar />
+            {/* 3. CENTER-RIGHT: Wide Desktop Search Bar (fixed width flexibility without squeezing nav) */}
+            <div className="hidden md:flex flex-1 min-w-[200px] max-w-md xl:max-w-lg">
+              <SearchBar variant="desktop" />
             </div>
 
             {/* 4. RIGHT: Actions (Wishlist, Cart, Account) */}
             <div className="flex items-center gap-1 sm:gap-2 shrink-0">
               {/* Search — visible on mobile only */}
               <div className="md:hidden">
-                <SearchBar />
+                <SearchBar variant="mobile" />
               </div>
 
               <IconBadge
                 icon={<FiHeart className="w-5 h-5" />}
                 label="Wishlist"
                 count={mounted ? wishlistCount : 0}
-                href="/wishlist"
+                href="/account?tab=wishlist"
               />
 
               <IconBadge
@@ -348,9 +350,35 @@ export default function Header() {
               />
 
               <IconBadge
-                icon={<FiUser className="w-5 h-5" />}
-                label="Account"
-                href="/account"
+                icon={
+                  mounted && session?.user?.image && !avatarError ? (
+                    <img
+                      src={session.user.image}
+                      alt={session.user.name || 'Profile'}
+                      referrerPolicy="no-referrer"
+                      onError={() => setAvatarError(true)}
+                      className="w-6 h-6 rounded-full object-cover ring-2 ring-primary-200"
+                    />
+                  ) : mounted && session?.user?.name ? (
+                    <span className="w-6 h-6 rounded-full bg-primary-600 text-white text-xs font-bold flex items-center justify-center">
+                      {session.user.name.charAt(0).toUpperCase()}
+                    </span>
+                  ) : (
+                    <FiUser className="w-5 h-5" />
+                  )
+                }
+                label={
+                  mounted && session?.user
+                    ? session.user.role === 'admin' || session.user.role === 'superadmin'
+                      ? 'Admin'
+                      : session.user.name?.split(' ')[0] || 'Account'
+                    : 'Account'
+                }
+                href={
+                  mounted && (session?.user?.role === 'admin' || session?.user?.role === 'superadmin')
+                    ? '/admin/dashboard'
+                    : '/account'
+                }
               />
             </div>
           </div>

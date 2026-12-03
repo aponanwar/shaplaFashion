@@ -30,34 +30,40 @@ export async function POST(req: NextRequest) {
     await connectDB();
     const user = await User.findOne({ email: cleanEmail });
 
-    // For privacy/security, we respond with success even if user not found (to prevent email enumeration)
+    // Security: avoid email enumeration
     if (!user) {
       return NextResponse.json({
         success: true,
-        message: 'If an account exists with this email, a password reset link has been sent.',
+        message: 'If an account exists with this email, a 6-digit verification code has been sent.',
       });
     }
 
-    // Generate random 32-byte hex token
-    const resetToken = crypto.randomBytes(32).toString('hex');
-    const resetExpires = new Date(Date.now() + 60 * 60 * 1000); // 1 hour
+    // Generate cryptographically random 6-digit numeric OTP code
+    const resetCode = crypto.randomInt(100000, 999999).toString();
+    const hashedCode = crypto.createHash('sha256').update(resetCode).digest('hex');
+    const resetExpires = new Date(Date.now() + 15 * 60 * 1000); // 15 minutes
 
-    user.passwordResetToken = resetToken;
+    user.passwordResetToken = hashedCode;
     user.passwordResetExpires = resetExpires;
     await user.save();
 
-    // Send reset email via Gmail
+    // Send 6-digit code via Gmail SMTP
     const emailResult = await sendPasswordResetEmail({
       to: user.email,
       name: user.name || 'Valued Customer',
-      resetToken,
+      resetCode,
     });
 
     return NextResponse.json({
       success: true,
-      message: 'If an account exists with this email, a password reset link has been sent.',
-      // In development / preview mode, return resetUrl so the user can easily test
-      ...(emailResult.previewMode ? { debugResetUrl: emailResult.resetUrl } : {}),
+      message: 'A 6-digit password reset code has been sent to your email.',
+      ...(emailResult.previewMode
+        ? {
+            previewMode: true,
+            debugResetCode: resetCode,
+            debugResetUrl: emailResult.resetUrl,
+          }
+        : {}),
     });
   } catch (error: any) {
     console.error('[Forgot Password Error]:', error);

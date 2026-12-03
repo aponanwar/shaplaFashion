@@ -3,17 +3,15 @@
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import {
-  FiPlus,
   FiSearch,
   FiTrash2,
-  FiEdit3,
-  FiCheck,
   FiX,
   FiUploadCloud,
-  FiLayers,
   FiFolderPlus,
+  FiImage,
 } from 'react-icons/fi';
 import toast from 'react-hot-toast';
+import { getCategoryDefaultImage } from '@/lib/defaultData';
 
 interface CategoryItem {
   _id: string;
@@ -27,12 +25,12 @@ interface CategoryItem {
 }
 
 const DEMO_CATEGORIES_FALLBACK: CategoryItem[] = [
-  { _id: '1', name: 'Handloom Sarees', slug: 'sarees', image: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600&q=80', description: 'Heritage Jamdani, Silk & Cotton Sarees', isActive: true, order: 1 },
-  { _id: '2', name: 'Men’s Panjabi', slug: 'panjabi', image: 'https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?w=600&q=80', description: 'Traditional and festive Panjabis', isActive: true, order: 2 },
-  { _id: '3', name: 'Women’s Kurtis', slug: 'kurti', image: 'https://images.unsplash.com/photo-1597983073493-88cd35cf93b0?w=600&q=80', description: 'Comfortable daily and festive wear kurtis', isActive: true, order: 3 },
-  { _id: '4', name: 'Salwar Kameez', slug: 'salwar-kameez', image: 'https://images.unsplash.com/photo-1512436991641-6745cdb1723f?w=600&q=80', description: 'Two-piece and three-piece sets', isActive: true, order: 4 },
-  { _id: '5', name: 'Jute Crafts & Bags', slug: 'jute-crafts', image: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&q=80', description: 'Handcrafted eco jute bags & lifestyle items', isActive: true, order: 5 },
-  { _id: '6', name: 'Wall Art & Nakshi Kantha', slug: 'wall-art', image: 'https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?w=600&q=80', description: 'Traditional embroidery and folk wall art', isActive: true, order: 6 },
+  { _id: '1', name: 'Handloom Sarees', slug: 'sarees', image: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=1200&q=90', description: 'Heritage Jamdani, Silk & Cotton Sarees', isActive: true, order: 1 },
+  { _id: '2', name: 'Men’s Panjabi', slug: 'panjabi', image: 'https://images.unsplash.com/photo-1597983073493-88cd35cf93b0?auto=format&fit=crop&w=1200&q=90', description: 'Traditional and festive Panjabis', isActive: true, order: 2 },
+  { _id: '3', name: 'Women’s Kurtis', slug: 'kurti', image: 'https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?auto=format&fit=crop&w=1200&q=90', description: 'Comfortable daily and festive wear kurtis', isActive: true, order: 3 },
+  { _id: '4', name: 'Salwar Kameez', slug: 'salwar-kameez', image: 'https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=1200&q=90', description: 'Two-piece and three-piece sets', isActive: true, order: 4 },
+  { _id: '5', name: 'Jute Crafts & Bags', slug: 'jute-crafts', image: 'https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=1200&q=90', description: 'Handcrafted eco jute bags & lifestyle items', isActive: true, order: 5 },
+  { _id: '6', name: 'Wall Art', slug: 'wall-art', image: 'https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?auto=format&fit=crop&w=1200&q=90', description: 'Traditional embroidery and folk wall art', isActive: true, order: 6 },
 ];
 
 export default function AdminCategoriesPage() {
@@ -84,7 +82,28 @@ export default function AdminCategoriesPage() {
       .replace(/[^\w\s-]/g, '')
       .replace(/[\s_-]+/g, '-')
       .replace(/^-+|-+$/g, '');
-    setFormData((prev) => ({ ...prev, name, slug: generatedSlug }));
+    setFormData((prev) => ({
+      ...prev,
+      name,
+      slug: generatedSlug,
+      image: getCategoryDefaultImage(generatedSlug, name),
+    }));
+  };
+
+  const handleFixCategoryImages = async () => {
+    try {
+      const res = await fetch('/api/admin/seed', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'fix-category-images' }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to update images');
+      toast.success(data.message || 'Category images synchronized!');
+      fetchCategories();
+    } catch (err: any) {
+      toast.error(err.message || 'Could not update category images');
+    }
   };
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -208,12 +227,21 @@ export default function AdminCategoriesPage() {
           </p>
         </div>
 
-        <button
-          onClick={() => setShowAddModal(true)}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-bold text-xs shadow-md shadow-primary-600/20 transition-all active:scale-95 self-start sm:self-auto"
-        >
-          <FiFolderPlus size={16} /> Add New Category
-        </button>
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          <button
+            onClick={handleFixCategoryImages}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 font-bold text-xs transition-all"
+          >
+            <FiImage size={15} /> Sync Category Images
+          </button>
+
+          <button
+            onClick={() => setShowAddModal(true)}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-bold text-xs shadow-md shadow-primary-600/20 transition-all active:scale-95"
+          >
+            <FiFolderPlus size={16} /> Add New Category
+          </button>
+        </div>
       </div>
 
       {/* Search & Stats */}
@@ -262,7 +290,7 @@ export default function AdminCategoriesPage() {
                       <div className="flex items-center gap-3">
                         <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-gray-100 border border-gray-200 shrink-0">
                           <Image
-                            src={cat.image || 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=100&q=80'}
+                            src={cat.image || getCategoryDefaultImage(cat.slug, cat.name)}
                             alt={cat.name}
                             fill
                             className="object-cover"

@@ -1,9 +1,24 @@
 // app/layout.tsx
 import type { Metadata, Viewport } from 'next';
+import { Inter, Roboto } from 'next/font/google';
 import './globals.css';
 import { Providers } from './providers';
 import PwaRegister from '@/components/common/PwaRegister';
 import InstallPwaPrompt from '@/components/common/InstallPwaPrompt';
+
+const inter = Inter({
+  subsets: ['latin'],
+  weight: ['300', '400', '500', '600', '700', '800', '900'],
+  variable: '--font-inter',
+  display: 'swap',
+});
+
+const roboto = Roboto({
+  subsets: ['latin'],
+  weight: ['300', '400', '500', '700'],
+  variable: '--font-roboto',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'),
@@ -56,8 +71,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className="font-sans" suppressHydrationWarning>
+    <html lang="en" className={`${inter.variable} ${roboto.variable}`} suppressHydrationWarning>
+      <body className="font-sans antialiased overflow-x-clip" suppressHydrationWarning>
         <Providers>
           <PwaRegister />
           {children}

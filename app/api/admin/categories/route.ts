@@ -4,17 +4,25 @@ import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
 import connectDB from '@/lib/db';
 import Category from '@/models/Category';
+import { ensureDatabaseSeeded } from '@/lib/seedService';
+import { getCategoryDefaultImage, resolveCategoryImage } from '@/lib/defaultData';
 import slugify from 'slugify';
 
 // GET all categories for Admin
 export async function GET() {
   try {
     await connectDB();
+    await ensureDatabaseSeeded();
     const categories = await Category.find({})
-      .sort({ order: 1, createdAt: -1 })
+      .sort({ order: 1, createdAt: 1 })
       .lean();
 
-    return NextResponse.json({ categories: categories || [] });
+    return NextResponse.json({
+      categories: (categories || []).map((c: any) => ({
+        ...c,
+        image: resolveCategoryImage(c.image, c.slug, c.name),
+      })),
+    });
   } catch (error) {
     console.error('Error fetching admin categories:', error);
     return NextResponse.json({ error: 'Failed to fetch categories' }, { status: 500 });
@@ -53,7 +61,7 @@ export async function POST(req: NextRequest) {
       name: name.trim(),
       slug,
       description: description?.trim() || '',
-      image: image || 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600&q=80',
+      image: image || getCategoryDefaultImage(slug, name),
       isActive: isActive !== undefined ? Boolean(isActive) : true,
       order: order ? Number(order) : 0,
     });

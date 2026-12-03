@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
   FiDollarSign,
@@ -8,10 +8,13 @@ import {
   FiPackage,
   FiAlertTriangle,
   FiArrowUpRight,
-  FiCheckCircle,
-  FiClock,
-  FiTruck,
+  FiUserPlus,
+  FiDatabase,
+  FiRefreshCw,
+  FiDownload,
+  FiImage,
 } from 'react-icons/fi';
+import toast from 'react-hot-toast';
 import { formatCurrency } from '@/lib/utils';
 import {
   AreaChart,
@@ -83,10 +86,113 @@ const LOW_STOCK_ITEMS = [
 ];
 
 export default function AdminDashboardPage() {
+  const [seedInfo, setSeedInfo] = useState<{
+    dbCategories: number;
+    dbProducts: number;
+    hasSnapshot: boolean;
+    snapshotUpdatedAt: string | null;
+  } | null>(null);
+  const [syncLoading, setSyncLoading] = useState<string | null>(null);
+
+  const loadSeedInfo = async () => {
+    try {
+      const res = await fetch('/api/admin/seed');
+      if (res.ok) {
+        const data = await res.json();
+        setSeedInfo(data);
+      }
+    } catch {
+      // ignore
+    }
+  };
+
+  useEffect(() => {
+    loadSeedInfo();
+  }, []);
+
+  const handleSeedAction = async (
+    action: 'sync-from-db' | 'seed-missing' | 'fix-category-images'
+  ) => {
+    setSyncLoading(action);
+    try {
+      const res = await fetch('/api/admin/seed', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Action failed');
+      toast.success(data.message || 'Database updated!');
+      loadSeedInfo();
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to sync database');
+    } finally {
+      setSyncLoading(null);
+    }
+  };
+
   return (
     <div className="space-y-6">
       {/* Live Status Bar: MongoDB Connection & Visitors Counter */}
       <AdminStatusBar />
+
+      {/* Database Seed Snapshot & Quick Admin Controls */}
+      <div className="bg-white rounded-2xl p-5 border border-gray-200 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2">
+            <FiDatabase className="text-primary-600" />
+            <h2 className="text-sm font-extrabold text-gray-900">
+              Database &amp; Default Seed Snapshot Sync
+            </h2>
+            {seedInfo?.hasSnapshot && (
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                Snapshot Saved
+              </span>
+            )}
+          </div>
+          <p className="text-xs text-gray-500 font-secondary">
+            Storefront renders live MongoDB data first ({seedInfo?.dbCategories ?? '—'} categories,{' '}
+            {seedInfo?.dbProducts ?? '—'} products) and auto-seeds from saved defaults if empty.
+            {seedInfo?.snapshotUpdatedAt &&
+              ` Last synced: ${new Date(seedInfo.snapshotUpdatedAt).toLocaleString()}`}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/admin/users"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gray-900 hover:bg-black text-white text-xs font-bold transition-all"
+          >
+            <FiUserPlus size={14} /> Create Admin / Customer
+          </Link>
+
+          <button
+            onClick={() => handleSeedAction('fix-category-images')}
+            disabled={syncLoading !== null}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition-all disabled:opacity-50"
+          >
+            <FiImage size={14} />
+            {syncLoading === 'fix-category-images' ? 'Fixing...' : 'Fix Category Images'}
+          </button>
+
+          <button
+            onClick={() => handleSeedAction('sync-from-db')}
+            disabled={syncLoading !== null}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold transition-all disabled:opacity-50"
+          >
+            <FiRefreshCw size={14} className={syncLoading === 'sync-from-db' ? 'animate-spin' : ''} />
+            {syncLoading === 'sync-from-db' ? 'Saving...' : 'Save DB as Default Seed'}
+          </button>
+
+          <a
+            href="/api/admin/seed?download=1"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-gray-200 hover:bg-gray-50 text-gray-700 text-xs font-bold transition-all"
+            title="Download current MongoDB catalog as default-seed.json"
+          >
+            <FiDownload size={14} /> Export JSON
+          </a>
+        </div>
+      </div>
 
       {/* Metrics Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">

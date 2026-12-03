@@ -1,21 +1,23 @@
 'use client';
 
 // app/auth/reset-password/page.tsx
-// Secure password reset completion page.
+// Reset password using email + 6-digit verification code.
 
 import { useState, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { FiLock, FiEye, FiEyeOff, FiCheckCircle, FiAlertCircle } from 'react-icons/fi';
+import { FiLock, FiMail, FiKey, FiEye, FiEyeOff, FiCheckCircle } from 'react-icons/fi';
 import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
 
 function ResetPasswordContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const initialToken = searchParams.get('token') || '';
+  const initialEmail = searchParams.get('email') || '';
+  const initialCode = searchParams.get('code') || searchParams.get('token') || '';
 
-  const [token, setToken] = useState(initialToken);
+  const [email, setEmail] = useState(initialEmail);
+  const [code, setCode] = useState(initialCode.replace(/\D/g, '').slice(0, 6));
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -25,8 +27,14 @@ function ResetPasswordContent() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!token.trim()) {
-      toast.error('Reset token is required. Please check your email link.');
+    if (!email.trim()) {
+      toast.error('Please enter your email address');
+      return;
+    }
+
+    const cleanCode = code.replace(/\D/g, '');
+    if (cleanCode.length !== 6) {
+      toast.error('Please enter the 6-digit verification code from your email');
       return;
     }
 
@@ -45,7 +53,11 @@ function ResetPasswordContent() {
       const res = await fetch('/api/auth/reset-password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token: token.trim(), password }),
+        body: JSON.stringify({
+          email: email.trim(),
+          code: cleanCode,
+          password,
+        }),
       });
 
       const data = await res.json();
@@ -66,7 +78,7 @@ function ResetPasswordContent() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-rose-50 via-white to-amber-50 flex items-center justify-center p-4">
       <motion.div
         initial={{ opacity: 0, y: 15 }}
         animate={{ opacity: 1, y: 0 }}
@@ -76,9 +88,9 @@ function ResetPasswordContent() {
           <Link href="/" className="inline-block text-2xl font-black text-gray-900">
             🌸 Shapla<span className="text-[#C41E3A]">Fashion</span>
           </Link>
-          <h1 className="text-xl font-extrabold text-gray-900">Set New Password</h1>
-          <p className="text-xs text-gray-500">
-            Choose a strong password with at least 8 characters.
+          <h1 className="text-xl font-extrabold text-gray-900">Verify 6-Digit Code &amp; Reset</h1>
+          <p className="text-xs text-gray-500 font-secondary">
+            Enter your email, 6-digit code from Gmail, and your new password.
           </p>
         </div>
 
@@ -86,7 +98,7 @@ function ResetPasswordContent() {
           <div className="p-5 bg-emerald-50 border border-emerald-200 rounded-2xl text-center space-y-3">
             <FiCheckCircle size={36} className="text-emerald-600 mx-auto" />
             <h3 className="font-extrabold text-sm text-emerald-900">Password Changed!</h3>
-            <p className="text-xs text-emerald-700">
+            <p className="text-xs text-emerald-700 font-secondary">
               Your password has been securely updated. Redirecting you to sign in...
             </p>
             <Link
@@ -98,21 +110,41 @@ function ResetPasswordContent() {
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
-            {!initialToken && (
-              <div>
-                <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
-                  Reset Token / Code
-                </label>
+            <div>
+              <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                Email Address
+              </label>
+              <div className="relative">
+                <FiMail className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
                 <input
-                  type="text"
+                  type="email"
                   required
-                  value={token}
-                  onChange={(e) => setToken(e.target.value)}
-                  placeholder="Paste token from your email"
-                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-xs font-mono focus:border-[#C41E3A] focus:ring-2 focus:ring-rose-100 outline-none"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="Enter your email"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-base sm:text-sm focus:border-[#C41E3A] focus:ring-2 focus:ring-rose-100 outline-none"
                 />
               </div>
-            )}
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                6-Digit Verification Code
+              </label>
+              <div className="relative">
+                <FiKey className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={6}
+                  required
+                  value={code}
+                  onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                  placeholder="6-digit code"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-base sm:text-sm font-mono font-bold tracking-widest focus:border-[#C41E3A] focus:ring-2 focus:ring-rose-100 outline-none"
+                />
+              </div>
+            </div>
 
             <div>
               <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
@@ -123,10 +155,11 @@ function ResetPasswordContent() {
                 <input
                   type={showPassword ? 'text' : 'password'}
                   required
+                  minLength={8}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="At least 8 characters"
-                  className="w-full pl-10 pr-10 py-3 rounded-xl border border-gray-200 bg-gray-50 text-sm focus:border-[#C41E3A] focus:ring-2 focus:ring-rose-100 outline-none"
+                  className="w-full pl-10 pr-10 py-3 rounded-xl border border-gray-200 bg-gray-50 text-base sm:text-sm focus:border-[#C41E3A] focus:ring-2 focus:ring-rose-100 outline-none"
                 />
                 <button
                   type="button"
@@ -147,10 +180,11 @@ function ResetPasswordContent() {
                 <input
                   type={showPassword ? 'text' : 'password'}
                   required
+                  minLength={8}
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Repeat new password"
-                  className="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 bg-gray-50 text-sm focus:border-[#C41E3A] focus:ring-2 focus:ring-rose-100 outline-none"
+                  className="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 bg-gray-50 text-base sm:text-sm focus:border-[#C41E3A] focus:ring-2 focus:ring-rose-100 outline-none"
                 />
               </div>
             </div>

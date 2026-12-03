@@ -43,7 +43,8 @@ module.exports = {
       },
       fontFamily: {
         sans: ['var(--font-inter)', 'system-ui', 'sans-serif'],
-        hind: ['var(--font-hind)', 'sans-serif'],
+        secondary: ['var(--font-roboto)', 'system-ui', 'sans-serif'],
+        roboto: ['var(--font-roboto)', 'system-ui', 'sans-serif'],
       },
       animation: {
         'shimmer': 'shimmer 2s linear infinite',

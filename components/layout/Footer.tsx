@@ -81,9 +81,15 @@ export default function Footer() {
                 Shapla<span className="text-primary-600">Fashion</span>
               </span>
             </div>
-            <p className="text-sm text-gray-600 mb-5 leading-relaxed max-w-sm">
+            <p className="text-sm text-gray-600 mb-3 leading-relaxed max-w-sm">
               Authentic Bangladeshi fashion, traditional handloom sarees, tailored panjabi, modern kurtis, and timeless handmade crafts delivered to your doorstep.
             </p>
+            <Link
+              href="/about"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-primary-600 hover:text-primary-700 hover:underline mb-5"
+            >
+              About Shapla Fashion &rarr;
+            </Link>
             <div className="space-y-2.5 text-sm text-gray-600">
               <div className="flex items-start gap-2.5">
                 <FiMapPin className="text-primary-600 mt-1 shrink-0" />
@@ -203,6 +209,11 @@ export default function Footer() {
               <li>
                 <Link href="/checkout" className="hover:text-primary-600 transition-colors">
                   Checkout & Payment
+                </Link>
+              </li>
+              <li>
+                <Link href="/about" className="hover:text-primary-600 transition-colors font-medium">
+                  About Us
                 </Link>
               </li>
               <li>

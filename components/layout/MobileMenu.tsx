@@ -21,27 +21,27 @@ const NAV_ITEMS = [
       {
         groupLabel: 'Clothes',
         links: [
-          { label: 'Sarees', href: '/category/sarees' },
-          { label: 'Panjabi', href: '/category/panjabi' },
-          { label: 'Kurti', href: '/category/kurti' },
-          { label: 'Salwar', href: '/category/salwar' },
-          { label: 'Dress', href: '/category/dress' },
+          { label: 'Sarees', href: '/products?category=sarees' },
+          { label: 'Panjabi', href: '/products?category=panjabi' },
+          { label: 'Kurti', href: '/products?category=kurti' },
+          { label: 'Salwar Kameez', href: '/products?category=salwar-kameez' },
+          { label: 'Dresses', href: '/products?category=dresses' },
         ],
       },
       {
         groupLabel: 'Crafts',
         links: [
-          { label: 'Jute Bags', href: '/category/jute-bags' },
-          { label: 'Pottery', href: '/category/pottery' },
-          { label: 'Kantha', href: '/category/kantha' },
-          { label: 'Bamboo', href: '/category/bamboo' },
-          { label: 'Wall Art', href: '/category/wall-art' },
+          { label: 'Jute Bags & Crafts', href: '/products?category=jute-crafts' },
+          { label: 'Clay Pottery', href: '/products?category=pottery' },
+          { label: 'Nakshi Kantha', href: '/products?category=nakshi-kantha' },
+          { label: 'Bamboo Crafts', href: '/products?category=bamboo-crafts' },
+          { label: 'Wall Art', href: '/products?category=wall-art' },
         ],
       },
     ],
   },
-  { label: 'Sale', key: 'sale', href: '/sale' },
-  { label: 'New Arrivals', key: 'new-arrivals', href: '/new-arrivals' },
+  { label: 'Sale', key: 'sale', href: '/products?tag=flash-sale' },
+  { label: 'New Arrivals', key: 'new-arrivals', href: '/products?sort=newest' },
   { label: 'About', key: 'about', href: '/about' },
 ];
 
@@ -120,7 +120,7 @@ export default function MobileMenu({ isOpen, onClose, openAccordion, onToggleAcc
             <FiUser className="w-5 h-5" />
             <span>Account</span>
           </Link>
-          <Link href="/wishlist" onClick={onClose} className="flex-1 flex flex-col items-center gap-1 py-3 text-xs text-gray-600 hover:text-primary-600 transition-colors relative">
+          <Link href="/account?tab=wishlist" onClick={onClose} className="flex-1 flex flex-col items-center gap-1 py-3 text-xs text-gray-600 hover:text-primary-600 transition-colors relative">
             <FiHeart className="w-5 h-5" />
             {wishlistCount > 0 && (
               <span className="absolute top-2 right-[calc(50%-14px)] bg-primary-600 text-white text-[9px] font-bold rounded-full w-4 h-4 flex items-center justify-center">

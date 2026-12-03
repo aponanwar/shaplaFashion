@@ -27,7 +27,7 @@ const slides = [
     textSide: 'left' as const,
     accentColor: '#C41E3A',
     image: {
-      src: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=800&q=80',
+      src: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=1600&q=90',
       alt: 'Handloom Saree',
     },
     badge: 'New Collection',
@@ -43,7 +43,7 @@ const slides = [
     textSide: 'left' as const,
     accentColor: '#D4A017',
     image: {
-      src: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800&q=80',
+      src: 'https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=1600&q=90',
       alt: 'Homemade Crafts',
     },
     badge: 'Artisan Pick',
@@ -59,7 +59,7 @@ const slides = [
     textSide: 'left' as const,
     accentColor: '#D4A017',
     image: {
-      src: 'https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?w=800&q=80',
+      src: 'https://images.unsplash.com/photo-1597983073493-88cd35cf93b0?auto=format&fit=crop&w=1600&q=90',
       alt: 'Eid Special Collection',
     },
     badge: '🌙 Eid Special',

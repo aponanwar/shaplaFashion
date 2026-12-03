@@ -61,7 +61,7 @@ export default function NewProductPage() {
   });
 
   const [images, setImages] = useState<string[]>([
-    'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600&q=80',
+    'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=1200&q=90',
   ]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {

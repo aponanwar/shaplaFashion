@@ -6,6 +6,8 @@ import connectDB from '@/lib/db';
 import { rateLimit } from '@/lib/rateLimit';
 import { authOptions } from '@/lib/auth';
 import Product from '@/models/Product';
+import Category from '@/models/Category';
+import { ensureDatabaseSeeded } from '@/lib/seedService';
 import slugify from 'slugify';
 
 // ─── Zod Schema ──────────────────────────────────────────────────────────────
@@ -57,6 +59,7 @@ export async function GET(req: NextRequest) {
   }
 
   await connectDB();
+  await ensureDatabaseSeeded();
 
   const { searchParams } = req.nextUrl;
 
@@ -156,15 +159,38 @@ export async function POST(req: NextRequest) {
   }
 
   await connectDB();
+  await ensureDatabaseSeeded();
 
   const data = parsed.data;
   const slug = slugify(data.name, { lower: true, strict: true });
+
+  // Resolve category string (may be ObjectId, category slug, or category name) to Category._id
+  let categoryId = data.category;
+  const isObjectId = /^[0-9a-fA-F]{24}$/.test(categoryId);
+  if (!isObjectId) {
+    const matchedCategory = await Category.findOne({
+      $or: [
+        { slug: slugify(categoryId, { lower: true, strict: true }) },
+        { name: new RegExp(`^${categoryId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') },
+      ],
+    });
+    if (matchedCategory) {
+      categoryId = String(matchedCategory._id);
+    } else {
+      const createdCat = await Category.create({
+        name: categoryId.trim(),
+        slug: slugify(categoryId, { lower: true, strict: true }),
+        isActive: true,
+      });
+      categoryId = String(createdCat._id);
+    }
+  }
 
   // Ensure unique slug
   const existing = await Product.findOne({ slug });
   const finalSlug = existing ? `${slug}-${Date.now()}` : slug;
 
-  const product = await Product.create({ ...data, slug: finalSlug });
+  const product = await Product.create({ ...data, category: categoryId, slug: finalSlug });
 
   return NextResponse.json({ product }, { status: 201 });
 }

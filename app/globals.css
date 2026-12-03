@@ -3,11 +3,7 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Hind+Siliguri:wght@300;400;500;600;700&display=swap');
-
 :root {
-  --font-inter: 'Inter', system-ui, sans-serif;
-  --font-hind: 'Hind Siliguri', sans-serif;
   --primary: #C41E3A;
   --gold: #D4A017;
 }
@@ -18,10 +14,15 @@
   }
   html {
     @apply scroll-smooth;
+    overflow-x: clip;
     -webkit-tap-highlight-color: transparent;
   }
   body {
     @apply font-sans text-gray-800 bg-gray-50 antialiased;
+    overflow-x: clip;
+  }
+  p, input, textarea, select {
+    @apply font-secondary;
   }
   ::selection {
     @apply bg-primary-600 text-white;

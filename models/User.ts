@@ -24,6 +24,7 @@ export interface IPointsHistory {
 
 export interface IUser extends Document {
   name: string;
+  username?: string;
   email: string;
   phone?: string;
   password: string;
@@ -61,6 +62,13 @@ const AddressSchema = new Schema<IAddress>({
 const UserSchema = new Schema<IUser>(
   {
     name: { type: String, required: true, trim: true, maxlength: 100 },
+    username: {
+      type: String,
+      trim: true,
+      lowercase: true,
+      sparse: true,
+      unique: true,
+    },
     email: {
       type: String,
       required: true,

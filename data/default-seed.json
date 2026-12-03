@@ -1,0 +1,287 @@
+{
+  "categories": [
+    {
+      "name": "Handloom Sarees",
+      "slug": "sarees",
+      "description": "Pure cotton, silk, and Jamdani handloom sarees from Tangail & Dhakai weavers",
+      "image": "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=1200&q=90",
+      "order": 1,
+      "isActive": true
+    },
+    {
+      "name": "Men’s Panjabi",
+      "slug": "panjabi",
+      "description": "Festive, embroidered, and tailored cotton muslin panjabis",
+      "image": "https://images.unsplash.com/photo-1597983073493-88cd35cf93b0?auto=format&fit=crop&w=1200&q=90",
+      "order": 2,
+      "isActive": true
+    },
+    {
+      "name": "Women’s Kurtis",
+      "slug": "kurti",
+      "description": "Hand-block printed casual and semi-formal cotton kurtis",
+      "image": "https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?auto=format&fit=crop&w=1200&q=90",
+      "order": 3,
+      "isActive": true
+    },
+    {
+      "name": "Salwar Kameez",
+      "slug": "salwar-kameez",
+      "description": "Three-piece traditional sets with intricate needlework",
+      "image": "https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=1200&q=90",
+      "order": 4,
+      "isActive": true
+    },
+    {
+      "name": "Jute Bags & Crafts",
+      "slug": "jute-crafts",
+      "description": "Eco-friendly golden fiber tote bags, plant hangers, and storage baskets",
+      "image": "https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=1200&q=90",
+      "order": 5,
+      "isActive": true
+    },
+    {
+      "name": "Wall Art",
+      "slug": "wall-art",
+      "description": "Folk paintings and rickshaw art celebrating Bangladeshi culture",
+      "image": "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?auto=format&fit=crop&w=1200&q=90",
+      "order": 6,
+      "isActive": true
+    },
+    {
+      "name": "Clay Pottery",
+      "slug": "pottery",
+      "description": "Handmade terracotta home decor, vases, and culinary clay pots",
+      "image": "https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?auto=format&fit=crop&w=1200&q=90",
+      "order": 7,
+      "isActive": true
+    },
+    {
+      "name": "Nakshi Kantha",
+      "slug": "nakshi-kantha",
+      "description": "Traditional Bengali hand-embroidered quilts, bed runners, and cushion covers",
+      "image": "https://images.unsplash.com/photo-1606760227091-3dd870d97f1d?auto=format&fit=crop&w=1200&q=90",
+      "order": 8,
+      "isActive": true
+    },
+    {
+      "name": "Bamboo Crafts",
+      "slug": "bamboo-crafts",
+      "description": "Handcrafted bamboo trays, lampshades, and fruit baskets",
+      "image": "https://images.unsplash.com/photo-1590736969955-71cc94801759?auto=format&fit=crop&w=1200&q=90",
+      "order": 9,
+      "isActive": true
+    },
+    {
+      "name": "Dresses",
+      "slug": "dresses",
+      "description": "Modern fusion dresses crafted from Bangladeshi handloom fabrics",
+      "image": "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=1200&q=90",
+      "order": 10,
+      "isActive": true
+    }
+  ],
+  "products": [
+    {
+      "name": "Traditional Handloom Cotton Jamdani Saree",
+      "slug": "handloom-cotton-jamdani-saree",
+      "categorySlug": "sarees",
+      "description": "Authentic Tangail woven Jamdani saree made from pure combed cotton with hand-spun metallic zari floral motifs. Ideal for formal gatherings, family festivities, and cultural events.",
+      "shortDescription": "Pure handloom cotton with traditional Dhakai floral palla.",
+      "price": 3200,
+      "discountPrice": 2499,
+      "stock": 14,
+      "sku": "JAM-COT-001",
+      "sizes": ["Free Size (12 Haath)"],
+      "colors": ["Maroon & Gold", "Black & Silver", "Royal Blue"],
+      "tags": ["saree", "jamdani", "handloom", "tangail", "clothes", "flash-sale"],
+      "isFeatured": true,
+      "isNewArrival": false,
+      "isOnSale": true,
+      "rating": 4.9,
+      "reviewCount": 38,
+      "images": [
+        { "url": "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=1200&q=90", "publicId": "demo-saree-1" },
+        { "url": "https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?auto=format&fit=crop&w=1200&q=90", "publicId": "demo-saree-2" }
+      ]
+    },
+    {
+      "name": "Royal Muslin Embroidered Panjabi",
+      "slug": "royal-muslin-panjabi",
+      "categorySlug": "panjabi",
+      "description": "Handcrafted premium muslin cotton panjabi with delicate geometric collar embroidery and mother-of-pearl buttons. Tailored for comfort in warm Bangladeshi climate.",
+      "shortDescription": "Embroidered mandarin collar with pure fine-spun muslin.",
+      "price": 2400,
+      "discountPrice": 1950,
+      "stock": 20,
+      "sku": "PAN-MUS-002",
+      "sizes": ["38", "40", "42", "44"],
+      "colors": ["White", "Pastel Cream", "Navy Blue"],
+      "tags": ["panjabi", "muslin", "eid", "men", "clothes", "eid-special", "flash-sale"],
+      "isFeatured": true,
+      "isNewArrival": true,
+      "isOnSale": true,
+      "rating": 4.8,
+      "reviewCount": 29,
+      "images": [
+        { "url": "https://images.unsplash.com/photo-1597983073493-88cd35cf93b0?auto=format&fit=crop&w=1200&q=90", "publicId": "demo-panjabi-1" },
+        { "url": "https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=1200&q=90", "publicId": "demo-panjabi-2" }
+      ]
+    },
+    {
+      "name": "Handcrafted Eco Jute Tote Bag",
+      "slug": "handcrafted-jute-tote-bag",
+      "categorySlug": "jute-crafts",
+      "description": "Eco-friendly golden fiber tote bag reinforced with vegan leather handles and block-printed cotton lining. Spacious enough for daily groceries or college books.",
+      "shortDescription": "100% biodegradable Bangladeshi golden jute fiber.",
+      "price": 650,
+      "discountPrice": 499,
+      "stock": 35,
+      "sku": "JUT-TOT-003",
+      "sizes": ["Standard (16\" x 14\" x 5\")"],
+      "colors": ["Natural Beige", "Olive Green Accents"],
+      "tags": ["jute", "bag", "tote", "crafts", "eco-friendly", "flash-sale"],
+      "isFeatured": true,
+      "isNewArrival": true,
+      "isOnSale": true,
+      "rating": 4.7,
+      "reviewCount": 42,
+      "images": [
+        { "url": "https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=1200&q=90", "publicId": "demo-jute-1" },
+        { "url": "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=1200&q=90", "publicId": "demo-jute-2" }
+      ]
+    },
+    {
+      "name": "Organic Cotton Block Print Kurti",
+      "slug": "organic-cotton-block-print-kurti",
+      "categorySlug": "kurti",
+      "description": "Pure breathable cotton kurti featuring hand-carved wooden block prints with organic dyes. Comfortable A-line silhouette with three-quarter sleeves.",
+      "shortDescription": "Natural vegetable dye block prints on soft cotton.",
+      "price": 950,
+      "discountPrice": 799,
+      "stock": 25,
+      "sku": "KUR-BLK-004",
+      "sizes": ["S", "M", "L", "XL"],
+      "colors": ["Indigo Blue", "Maroon Red", "Earth Brown"],
+      "tags": ["kurti", "cotton", "block-print", "women", "clothes", "flash-sale"],
+      "isFeatured": true,
+      "isNewArrival": true,
+      "isOnSale": true,
+      "rating": 4.6,
+      "reviewCount": 19,
+      "images": [
+        { "url": "https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?auto=format&fit=crop&w=1200&q=90", "publicId": "demo-kurti-1" }
+      ]
+    },
+    {
+      "name": "Hand-painted Folk Wall Hanging",
+      "slug": "hand-painted-folk-wall-hanging",
+      "categorySlug": "wall-art",
+      "description": "Colorful folk art canvas banner hand-painted by village artists illustrating Bangladeshi rural life, water lilies (Shapla), and heritage motifs.",
+      "shortDescription": "Authentic acrylic folk art canvas ready to hang.",
+      "price": 1800,
+      "discountPrice": 1550,
+      "stock": 3,
+      "sku": "CRA-ART-005",
+      "sizes": ["24\" x 18\""],
+      "colors": ["Multi-color"],
+      "tags": ["art", "wall-hanging", "crafts", "home-decor", "folk", "flash-sale"],
+      "isFeatured": true,
+      "isNewArrival": true,
+      "isOnSale": true,
+      "rating": 5.0,
+      "reviewCount": 11,
+      "images": [
+        { "url": "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?auto=format&fit=crop&w=1200&q=90", "publicId": "demo-art-1" }
+      ]
+    },
+    {
+      "name": "Clay Terracotta Vase Set (Pair)",
+      "slug": "clay-terracotta-vase-set",
+      "categorySlug": "pottery",
+      "description": "Wheel-thrown red terracotta vases fired in traditional wood kilns in Rayerbazar pottery cluster. Features etched traditional geometric rings.",
+      "shortDescription": "Hand-thrown terracotta clay with natural matte finish.",
+      "price": 900,
+      "discountPrice": 750,
+      "stock": 12,
+      "sku": "CRA-POT-006",
+      "sizes": ["Medium (10\" & 8\")"],
+      "colors": ["Natural Terracotta"],
+      "tags": ["pottery", "clay", "vase", "crafts", "decor"],
+      "isFeatured": true,
+      "isNewArrival": false,
+      "isOnSale": false,
+      "rating": 4.7,
+      "reviewCount": 15,
+      "images": [
+        { "url": "https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?auto=format&fit=crop&w=1200&q=90", "publicId": "demo-pottery-1" }
+      ]
+    },
+    {
+      "name": "Hand-stitched Nakshi Kantha Bedspread",
+      "slug": "hand-stitched-nakshi-kantha-bedspread",
+      "categorySlug": "nakshi-kantha",
+      "description": "Traditional layered cotton Kantha quilt completely hand-stitched by rural women artisans of Jessore. Depicts mythological folklore patterns and paisleys.",
+      "shortDescription": "Pure hand-quilted cotton quilt made over 3 weeks.",
+      "price": 3500,
+      "discountPrice": 2899,
+      "stock": 8,
+      "sku": "KAN-BED-007",
+      "sizes": ["Queen (90\" x 90\")"],
+      "colors": ["White Base with Red & Yellow Stitching"],
+      "tags": ["nakshi-kantha", "quilt", "handmade", "crafts", "flash-sale"],
+      "isFeatured": true,
+      "isNewArrival": false,
+      "isOnSale": true,
+      "rating": 4.9,
+      "reviewCount": 23,
+      "images": [
+        { "url": "https://images.unsplash.com/photo-1606760227091-3dd870d97f1d?auto=format&fit=crop&w=1200&q=90", "publicId": "demo-kantha-1" }
+      ]
+    },
+    {
+      "name": "Handmade Bamboo Fruit & Bread Basket",
+      "slug": "handmade-bamboo-fruit-basket",
+      "categorySlug": "bamboo-crafts",
+      "description": "Woven from mature wild bamboo strips by artisans in Sylhet. Lightweight, splinter-free, and treated naturally for longevity.",
+      "shortDescription": "Sturdy wild bamboo woven basket for dining and kitchen.",
+      "price": 450,
+      "discountPrice": 380,
+      "stock": 22,
+      "sku": "BAM-BSK-008",
+      "sizes": ["Diameter 12\""],
+      "colors": ["Natural Bamboo"],
+      "tags": ["bamboo", "basket", "kitchen", "crafts"],
+      "isFeatured": true,
+      "isNewArrival": true,
+      "isOnSale": false,
+      "rating": 4.8,
+      "reviewCount": 16,
+      "images": [
+        { "url": "https://images.unsplash.com/photo-1590736969955-71cc94801759?auto=format&fit=crop&w=1200&q=90", "publicId": "demo-bamboo-1" }
+      ]
+    },
+    {
+      "name": "Muslin Salwar Kameez Set",
+      "slug": "muslin-salwar-kameez-set",
+      "categorySlug": "salwar-kameez",
+      "description": "Elegant three-piece muslin salwar kameez featuring delicate floral needlework and matching resham border dupatta.",
+      "shortDescription": "Graceful three-piece embroidered muslin ensemble.",
+      "price": 2800,
+      "discountPrice": 2150,
+      "stock": 18,
+      "sku": "SAL-MUS-009",
+      "sizes": ["S", "M", "L", "XL"],
+      "colors": ["Rose Pink", "Pearl White", "Emerald"],
+      "tags": ["salwar-kameez", "muslin", "women", "clothes", "eid-special"],
+      "isFeatured": true,
+      "isNewArrival": true,
+      "isOnSale": true,
+      "rating": 4.8,
+      "reviewCount": 34,
+      "images": [
+        { "url": "https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=1200&q=90", "publicId": "demo-salwar-1" }
+      ]
+    }
+  ]
+}

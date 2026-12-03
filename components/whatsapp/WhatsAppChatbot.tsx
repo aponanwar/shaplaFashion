@@ -117,12 +117,12 @@ export default function WhatsAppChatbot() {
 
   return (
     <>
-      {/* Floating button */}
-      <div className="fixed bottom-6 right-6 z-40 flex flex-col items-end">
+      {/* Floating button — lifted above MobileBottomNav on small screens */}
+      <div className="fixed bottom-24 md:bottom-6 right-4 md:right-6 z-40 flex flex-col items-end">
         {!isOpen && (
           <button
             onClick={() => setIsOpen(true)}
-            className="group relative flex items-center gap-2.5 bg-green-500 hover:bg-green-600 text-white px-4 py-3 rounded-full shadow-2xl transition-all duration-300 hover:scale-105 active:scale-95"
+            className="group relative flex items-center gap-2.5 bg-green-500 hover:bg-green-600 text-white px-3.5 py-3 md:px-4 rounded-full shadow-2xl transition-all duration-300 hover:scale-105 active:scale-95"
             aria-label="Open WhatsApp Support"
           >
             <span className="absolute -top-1 -right-1 flex h-4 w-4">
@@ -136,7 +136,7 @@ export default function WhatsAppChatbot() {
 
         {/* Chat Window */}
         {isOpen && (
-          <div className="w-[360px] sm:w-[390px] h-[520px] max-h-[85vh] bg-white rounded-2xl shadow-2xl border border-gray-200 flex flex-col overflow-hidden animate-slide-up z-50">
+          <div className="w-[calc(100vw-2rem)] sm:w-[390px] max-w-[390px] h-[500px] sm:h-[520px] max-h-[75vh] sm:max-h-[85vh] bg-white rounded-2xl shadow-2xl border border-gray-200 flex flex-col overflow-hidden animate-slide-up z-50">
             {/* Header */}
             <div className="bg-[#075e54] text-white p-4 flex items-center justify-between shadow-md">
               <div className="flex items-center gap-3">
@@ -234,7 +234,7 @@ export default function WhatsAppChatbot() {
                   if (e.key === 'Enter') handleSend();
                 }}
                 placeholder="Type a message..."
-                className="flex-1 bg-gray-100 border border-transparent focus:border-emerald-500 focus:bg-white rounded-full px-4 py-2 text-sm text-gray-800 outline-none transition-colors"
+                className="flex-1 bg-gray-100 border border-transparent focus:border-emerald-500 focus:bg-white rounded-full px-4 py-2 text-base sm:text-sm text-gray-800 outline-none transition-colors"
               />
               <button
                 onClick={() => handleSend()}

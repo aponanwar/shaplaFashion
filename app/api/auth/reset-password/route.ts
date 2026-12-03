@@ -1,6 +1,6 @@
 // app/api/auth/reset-password/route.ts
 import { NextRequest, NextResponse } from 'next/server';
-import bcrypt from 'bcryptjs';
+import crypto from 'crypto';
 import connectDB from '@/lib/db';
 import User from '@/models/User';
 
@@ -8,10 +8,17 @@ export const dynamic = 'force-dynamic';
 
 export async function POST(req: NextRequest) {
   try {
-    const { token, password } = await req.json();
+    const { email, code, token, password } = await req.json();
 
-    if (!token || typeof token !== 'string') {
-      return NextResponse.json({ error: 'Reset token is required' }, { status: 400 });
+    const verificationCode = String(code || token || '').replace(/\D/g, '');
+    if (!email || typeof email !== 'string') {
+      return NextResponse.json({ error: 'Email address is required' }, { status: 400 });
+    }
+    if (verificationCode.length !== 6) {
+      return NextResponse.json(
+        { error: 'A valid 6-digit verification code is required' },
+        { status: 400 }
+      );
     }
 
     if (!password || typeof password !== 'string' || password.length < 8) {
@@ -21,25 +28,26 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const cleanEmail = email.toLowerCase().trim();
+    const hashedCode = crypto.createHash('sha256').update(verificationCode).digest('hex');
+
     await connectDB();
 
     const user = await User.findOne({
-      passwordResetToken: token.trim(),
+      email: cleanEmail,
+      passwordResetToken: hashedCode,
       passwordResetExpires: { $gt: new Date() },
     }).select('+password +passwordResetToken +passwordResetExpires');
 
     if (!user) {
       return NextResponse.json(
-        { error: 'Invalid or expired password reset link. Please request a new one.' },
+        { error: 'Invalid or expired 6-digit code. Please request a new one.' },
         { status: 400 }
       );
     }
 
-    // Hash the new password
-    const salt = await bcrypt.genSalt(12);
-    user.password = await bcrypt.hash(password, salt);
-
-    // Clear reset token and reset any lockouts
+    // Assign plain password — UserSchema.pre('save') hashes once cleanly
+    user.password = password;
     user.passwordResetToken = undefined;
     user.passwordResetExpires = undefined;
     user.loginAttempts = 0;

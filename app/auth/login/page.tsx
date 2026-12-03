@@ -4,7 +4,7 @@
 import { useState, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { signIn } from 'next-auth/react';
+import { signIn, getSession } from 'next-auth/react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -13,8 +13,6 @@ import { FcGoogle } from 'react-icons/fc';
 import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
 
-// ─── Schema ───────────────────────────────────────────────────────────────────
-
 const loginSchema = z.object({
   identifier: z.string().min(2, 'Please enter your username or email'),
   password: z.string().min(4, 'Password must be at least 4 characters'),
@@ -22,12 +20,10 @@ const loginSchema = z.object({
 
 type LoginFormData = z.infer<typeof loginSchema>;
 
-// ─── Component ────────────────────────────────────────────────────────────────
-
 function LoginFormContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get('callbackUrl') ?? '/admin/dashboard';
+  const rawCallbackUrl = searchParams.get('callbackUrl');
 
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -73,8 +69,26 @@ function LoginFormContent() {
           toast.error(result.error || 'Invalid username/email or password');
         }
       } else {
-        toast.success('Welcome back, Admin!');
-        router.push(callbackUrl || '/admin/dashboard');
+        // Determine role directly from active session to route admins directly to Admin Dashboard
+        const updatedSession = await getSession();
+        const role = updatedSession?.user?.role;
+        const isAdminRole = role === 'admin' || role === 'superadmin';
+
+        if (isAdminRole) {
+          toast.success('Welcome back, Admin!');
+          const targetUrl =
+            rawCallbackUrl && rawCallbackUrl.startsWith('/admin')
+              ? rawCallbackUrl
+              : '/admin/dashboard';
+          router.push(targetUrl);
+        } else {
+          toast.success('Welcome back!');
+          const targetUrl =
+            rawCallbackUrl && !rawCallbackUrl.startsWith('/admin')
+              ? rawCallbackUrl
+              : '/account';
+          router.push(targetUrl);
+        }
         router.refresh();
       }
     } catch {
@@ -92,20 +106,19 @@ function LoginFormContent() {
         transition={{ duration: 0.4 }}
         className="w-full max-w-md"
       >
-        {/* Card */}
         <div className="bg-white rounded-3xl shadow-xl border border-gray-100 overflow-hidden">
           {/* Header */}
           <div className="bg-gradient-to-r from-[#C41E3A] to-[#a31830] px-8 py-8 text-center">
-            <div className="inline-flex items-center justify-center w-16 h-16 bg-white/20 rounded-2xl mb-4 shadow-inner">
+            <Link href="/" className="inline-flex items-center justify-center w-16 h-16 bg-white/20 rounded-2xl mb-4 shadow-inner">
               <span className="text-3xl">🌸</span>
-            </div>
+            </Link>
             <h1 className="text-2xl font-black text-white tracking-tight">Shapla Fashion</h1>
-            <p className="text-rose-100 text-xs mt-1">Sign in to your account or admin dashboard</p>
+            <p className="text-rose-100 text-xs mt-1 font-secondary">
+              Sign in to continue shopping or manage store
+            </p>
           </div>
 
-          {/* Form */}
           <div className="px-8 py-8">
-            {/* Rate limit warning */}
             {isRateLimited && (
               <motion.div
                 initial={{ opacity: 0, scale: 0.95 }}
@@ -115,18 +128,17 @@ function LoginFormContent() {
                 <FiAlertCircle className="text-red-500 mt-0.5 flex-shrink-0" size={18} />
                 <div>
                   <p className="text-sm font-semibold text-red-700">Too many login attempts</p>
-                  <p className="text-xs text-red-600 mt-0.5">
+                  <p className="text-xs text-red-600 mt-0.5 font-secondary">
                     Your account has been temporarily locked. Please try again in 15 minutes.
                   </p>
                 </div>
               </motion.div>
             )}
 
-            {/* Login attempt indicator */}
             {loginAttempts > 0 && loginAttempts < 5 && !isRateLimited && (
               <div className="mb-4 flex items-center gap-2 text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3">
                 <FiAlertCircle size={16} className="flex-shrink-0" />
-                <p className="text-xs">
+                <p className="text-xs font-secondary">
                   {5 - loginAttempts} attempt{5 - loginAttempts !== 1 ? 's' : ''} remaining before
                   account lock
                 </p>
@@ -134,10 +146,10 @@ function LoginFormContent() {
             )}
 
             {/* Google Sign-in Button */}
-            <div className="space-y-4">
+            <div className="space-y-4 mb-5">
               <button
                 type="button"
-                onClick={() => signIn('google', { callbackUrl: '/' })}
+                onClick={() => signIn('google', { callbackUrl: '/account' })}
                 className="w-full py-3 px-4 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 font-bold text-xs flex items-center justify-center gap-2.5 transition-all shadow-xs active:scale-95"
               >
                 <FcGoogle size={18} />
@@ -147,13 +159,13 @@ function LoginFormContent() {
               <div className="relative flex items-center justify-center">
                 <div className="border-t border-gray-200 w-full"></div>
                 <span className="bg-white px-3 text-[10px] font-bold text-gray-400 uppercase tracking-wider relative">
-                  Or with credentials
+                  Or sign in with credentials
                 </span>
               </div>
             </div>
 
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
-              {/* Username or Email */}
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" autoComplete="off" noValidate>
+              {/* Username or Email — strictly empty by default with no credential hints */}
               <div>
                 <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
                   Username or Email
@@ -166,10 +178,10 @@ function LoginFormContent() {
                   <input
                     {...register('identifier')}
                     type="text"
-                    autoComplete="username"
-                    placeholder="admin or admin@shaplafashion.com"
+                    autoComplete="off"
+                    placeholder="Enter username or email"
                     disabled={isRateLimited}
-                    className={`w-full pl-10 pr-4 py-3 rounded-xl border text-sm transition-all outline-none
+                    className={`w-full pl-10 pr-4 py-3 rounded-xl border text-base sm:text-sm transition-all outline-none
                       ${errors.identifier
                         ? 'border-red-400 bg-red-50 focus:ring-2 focus:ring-red-200'
                         : 'border-gray-200 bg-gray-50 focus:border-[#C41E3A] focus:ring-2 focus:ring-rose-100'
@@ -192,7 +204,7 @@ function LoginFormContent() {
                     href="/auth/forgot-password"
                     className="text-xs text-[#C41E3A] hover:underline font-medium"
                   >
-                    Forgot?
+                    Forgot Password?
                   </Link>
                 </div>
                 <div className="relative">
@@ -203,10 +215,10 @@ function LoginFormContent() {
                   <input
                     {...register('password')}
                     type={showPassword ? 'text' : 'password'}
-                    autoComplete="current-password"
+                    autoComplete="new-password"
                     placeholder="Enter password"
                     disabled={isRateLimited}
-                    className={`w-full pl-10 pr-12 py-3 rounded-xl border text-sm transition-all outline-none
+                    className={`w-full pl-10 pr-12 py-3 rounded-xl border text-base sm:text-sm transition-all outline-none
                       ${errors.password
                         ? 'border-red-400 bg-red-50 focus:ring-2 focus:ring-red-200'
                         : 'border-gray-200 bg-gray-50 focus:border-[#C41E3A] focus:ring-2 focus:ring-rose-100'
@@ -242,7 +254,7 @@ function LoginFormContent() {
                   </>
                 ) : (
                   <>
-                    <span>Enter Dashboard</span>
+                    <span>Sign In</span>
                     <FiArrowRight size={16} />
                   </>
                 )}
@@ -250,7 +262,7 @@ function LoginFormContent() {
             </form>
 
             {/* Register link */}
-            <p className="text-center text-xs text-gray-500 mt-6">
+            <p className="text-center text-xs text-gray-500 mt-6 font-secondary">
               Need a customer account?{' '}
               <Link
                 href="/auth/register"

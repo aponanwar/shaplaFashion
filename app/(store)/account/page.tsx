@@ -92,7 +92,23 @@ const DEMO_ORDERS: OrderItem[] = [
 export default function AccountPage() {
   const { data: session } = useSession();
   const [activeTab, setActiveTab] = useState<'orders' | 'rewards' | 'addresses' | 'profile' | 'wishlist'>('orders');
+  const [avatarError, setAvatarError] = useState(false);
   const { items: wishlistItems, removeItem } = useWishlistStore();
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const tabParam = new URLSearchParams(window.location.search).get('tab');
+      if (
+        tabParam === 'orders' ||
+        tabParam === 'rewards' ||
+        tabParam === 'addresses' ||
+        tabParam === 'profile' ||
+        tabParam === 'wishlist'
+      ) {
+        setActiveTab(tabParam);
+      }
+    }
+  }, []);
 
   const [orders, setOrders] = useState<OrderItem[]>(DEMO_ORDERS);
   const [loadingOrders, setLoadingOrders] = useState(true);
@@ -250,9 +266,19 @@ export default function AccountPage() {
           <div className="md:w-64 shrink-0">
             <div className="bg-white rounded-2xl border border-gray-100 shadow-xs p-5">
               <div className="flex items-center gap-3 pb-4 mb-4 border-b border-gray-100">
-                <div className="w-12 h-12 rounded-full bg-primary-50 text-primary-600 flex items-center justify-center font-bold text-lg shrink-0">
-                  {session?.user?.name?.[0]?.toUpperCase() || <FiUser />}
-                </div>
+                {session?.user?.image && !avatarError ? (
+                  <img
+                    src={session.user.image}
+                    alt={session.user.name || 'Profile photo'}
+                    referrerPolicy="no-referrer"
+                    onError={() => setAvatarError(true)}
+                    className="w-12 h-12 rounded-full object-cover ring-2 ring-primary-100 shrink-0"
+                  />
+                ) : (
+                  <div className="w-12 h-12 rounded-full bg-primary-50 text-primary-600 flex items-center justify-center font-bold text-lg shrink-0">
+                    {session?.user?.name?.[0]?.toUpperCase() || <FiUser />}
+                  </div>
+                )}
                 <div className="min-w-0">
                   <h3 className="font-bold text-sm text-gray-900 truncate">
                     {session?.user?.name || profileName || 'Customer Account'}
